@@ -409,7 +409,7 @@ func _enter_battle() -> void:
 	battle_nav.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	battle_nav.offset_left = 8
 	battle_nav.offset_right = -8
-	var nav_columns := 9
+	var nav_columns := 6
 	battle_nav.offset_top = -68
 	battle_nav.offset_bottom = -8
 	battle_nav.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -418,16 +418,16 @@ func _enter_battle() -> void:
 	var menu := GridContainer.new()
 	menu.columns = nav_columns
 	menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu.add_theme_constant_override("h_separation", 2)
+	menu.add_theme_constant_override("h_separation", 5)
 	menu.add_theme_constant_override("v_separation", 5)
 	battle_nav.add_child(menu)
-	for title in ["캐릭터", "장비", "스킬", "던전", "퀘스트", "상점&뽑기", "이벤트", "우편함", "메뉴"]:
+	for title in ["캐릭터", "장비", "스킬", "던전", "상점&뽑기", "메뉴"]:
 		var b := Button.new()
 		b.text = title
 		b.custom_minimum_size = Vector2(0, 60)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 10)
+		b.add_theme_font_size_override("font_size", 12)
 		_style_button(b, true)
 		b.pressed.connect(_open_game_panel.bind(title))
 		menu.add_child(b)
@@ -1276,6 +1276,21 @@ func _summon(currency: String, count: int, slot: String) -> void:
 
 func _render_menu_panel() -> void:
 	_make_overlay("메뉴")
+	var quick_tabs := GridContainer.new()
+	quick_tabs.columns = 3
+	quick_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quick_tabs.add_theme_constant_override("h_separation", 7)
+	quick_tabs.add_theme_constant_override("v_separation", 7)
+	overlay_content.add_child(quick_tabs)
+	for title in ["퀘스트", "이벤트", "우편함"]:
+		var button := Button.new()
+		button.text = title
+		button.custom_minimum_size = Vector2(0, 52)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 15)
+		_style_button(button, true)
+		button.pressed.connect(_open_game_panel.bind(title))
+		quick_tabs.add_child(button)
 	_panel_button("공지사항", _show_announcement)
 	_panel_button("커뮤니티 · 순위", _show_rankings)
 	_panel_button("몬스터 도감", _show_bestiary)
