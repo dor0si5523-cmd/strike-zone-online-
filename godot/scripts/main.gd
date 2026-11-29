@@ -1,6 +1,8 @@
 extends Control
 
 const BattleView := preload("res://scripts/battle_view.gd")
+const APP_ICON: Texture2D = preload("res://assets/ui/ashen_vale_app_icon.png")
+const APP_BACKDROP: Texture2D = preload("res://assets/ui/ashen_vale_login_backdrop.png")
 const CLASS_NAMES := {"warrior": "전사", "archer": "궁수", "mage": "마법사", "gunner": "해적(거너)"}
 const SERVER_NAMES := {"dawn": "새벽숲", "moon": "달빛 항구", "ember": "잿빛 변경"}
 
@@ -99,10 +101,24 @@ func _create_app_theme() -> Theme:
 
 func _show_loading(title: String, message: String) -> void:
 	_clear_page()
+	_add_brand_mark(108)
 	_heading("ASHEN VALE", title)
 	var status := _label(message + "\n잠시 기다려 주세요.")
 	status.add_theme_font_size_override("font_size", 16)
 	status.add_theme_color_override("font_color", Color("d8c88a"))
+
+func _add_brand_mark(mark_size: float) -> void:
+	var holder := CenterContainer.new()
+	holder.custom_minimum_size.y = mark_size + 8
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_child(holder)
+	var mark := TextureRect.new()
+	mark.texture = APP_ICON
+	mark.custom_minimum_size = Vector2(mark_size, mark_size)
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(mark)
 
 func _build_shell() -> void:
 	var backdrop := ColorRect.new()
@@ -110,18 +126,10 @@ func _build_shell() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	var atmosphere := TextureRect.new()
-	var gradient := Gradient.new()
-	gradient.colors = [Color("09100f"), Color("14231d"), Color("0b1110")]
-	gradient.offsets = [0.0, 0.52, 1.0]
-	var gradient_texture := GradientTexture2D.new()
-	gradient_texture.gradient = gradient
-	gradient_texture.width = 4
-	gradient_texture.height = 512
-	gradient_texture.fill_from = Vector2(0.0, 0.0)
-	gradient_texture.fill_to = Vector2(1.0, 1.0)
-	atmosphere.texture = gradient_texture
+	atmosphere.texture = APP_BACKDROP
 	atmosphere.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	atmosphere.stretch_mode = TextureRect.STRETCH_SCALE
+	atmosphere.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	atmosphere.modulate = Color(0.78, 0.86, 0.80, 1.0)
 	atmosphere.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	atmosphere.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(atmosphere)
@@ -210,6 +218,7 @@ func _set_status(text: String) -> void:
 
 func _show_auth() -> void:
 	_clear_page()
+	_add_brand_mark(112)
 	_heading("ASHEN VALE", "모험가 계정으로 계속하기")
 	user_input = _line_edit("아이디 · 4~20자")
 	user_input.max_length = 20
