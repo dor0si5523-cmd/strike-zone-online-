@@ -4,8 +4,6 @@ signal state_changed(state: Dictionary)
 signal battle_notice(message: String)
 
 const WORLD_SIZE := Vector2(2600, 1900)
-const FOREST_GROUND: Texture2D = preload("res://assets/world/ashen_forest_ground.png")
-const FOREST_CANOPY: Texture2D = preload("res://assets/world/ashen_tree_canopy.png")
 const CLASS_DATA := {
 	"warrior": {"range":108.0, "cooldown":0.44, "multiplier":4.1},
 	"archer": {"range":290.0, "cooldown":0.56, "multiplier":2.9},
@@ -326,29 +324,23 @@ func _draw() -> void:
 	_draw_minimap(view)
 
 func _draw_ground_pattern(view: Vector2, base: Color) -> void:
-	var tile_size := Vector2(FOREST_GROUND.get_width(), FOREST_GROUND.get_height())
-	var offset := Vector2(fposmod(camera.x, tile_size.x), fposmod(camera.y, tile_size.y))
-	for row in range(-1, int(view.y / tile_size.y) + 2):
-		for col in range(-1, int(view.x / tile_size.x) + 2):
-			var tile_pos := Vector2(col * tile_size.x - offset.x, row * tile_size.y - offset.y)
-			draw_texture_rect(FOREST_GROUND, Rect2(tile_pos, tile_size), false, Color(0.76, 0.84, 0.72, 1.0))
-	var detail_offset := Vector2(fposmod(camera.x, 104), fposmod(camera.y, 104))
-	for row in range(-1, int(view.y / 104.0) + 2):
-		for col in range(-1, int(view.x / 104.0) + 2):
-			var x := col * 104.0 - detail_offset.x + 22.0 + float((row + col) % 2) * 16.0
-			var y := row * 104.0 - detail_offset.y + 27.0
-			draw_ellipse(Vector2(x, y), 12, 2.5, Color("#d8e8c20b"))
+	var offset := Vector2(fposmod(camera.x, 76), fposmod(camera.y, 76))
+	for row in range(-1, int(view.y / 76.0) + 2):
+		for col in range(-1, int(view.x / 76.0) + 2):
+			var x := col * 76.0 - offset.x + 18.0 + float((row + col) % 2) * 14.0
+			var y := row * 76.0 - offset.y + 25.0
+			var tint := Color("#ffffff14") if (row * 7 + col * 3) % 4 == 0 else Color("#1625161b")
+			draw_ellipse(Vector2(x + 9, y + 2.5), 9, 2.5, tint)
+			if base.r < 0.3:
+				draw_arc(Vector2(x + 28, y + 32), 9, 0.2, 2.8, 12, Color("#a1d3cc20"), 1.5)
 
 func _draw_tree(point: Vector2, world_point: Vector2) -> void:
 	var radius := 18.0 + fposmod(world_point.x * 0.31 + world_point.y * 0.13, 17.0)
-	draw_circle(point + Vector2(3, radius * 0.42), radius * 0.92, Color("#070d0b75"))
-	var rotation := fposmod(world_point.x * 0.017 + world_point.y * 0.011, TAU)
-	var tint_value := fposmod(world_point.x * 0.003 + world_point.y * 0.007, 0.12)
-	var leaf_tint := Color(0.76 + tint_value, 0.84 + tint_value, 0.70 + tint_value, 1.0)
-	var sprite_scale := (radius * 2.25) / float(FOREST_CANOPY.get_width())
-	draw_set_transform(point, rotation, Vector2.ONE * sprite_scale)
-	draw_texture(FOREST_CANOPY, -FOREST_CANOPY.get_size() * 0.5, leaf_tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_circle(point + Vector2(2, 13), radius * 0.85, Color("#202c2370"))
+	draw_circle(point + Vector2(0, 3), radius, Color("#304b31"))
+	draw_circle(point + Vector2(-radius * 0.24, -radius * 0.14), radius * 0.7, Color("#486740"))
+	draw_circle(point + Vector2(radius * 0.25, -radius * 0.06), radius * 0.62, Color("#60774a"))
+	draw_circle(point + Vector2(-radius * 0.2, -radius * 0.26), radius * 0.3, Color("#76905a"))
 
 func _draw_mob(mob: Dictionary, cam: Vector2) -> void:
 	var info: Dictionary = TYPE_DATA[mob["kind"]]

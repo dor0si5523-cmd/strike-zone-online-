@@ -1,8 +1,11 @@
 extends Control
 
 const BattleView := preload("res://scripts/battle_view.gd")
-const APP_ICON: Texture2D = preload("res://assets/ui/ashen_vale_app_icon.png")
-const APP_BACKDROP: Texture2D = preload("res://assets/ui/ashen_vale_login_backdrop.png")
+const APP_ICON: Texture2D = preload("res://assets/ui/premium_rpg_app_icon.png")
+const APP_BACKDROP: Texture2D = preload("res://assets/ui/premium_rpg_title_backdrop.png")
+const PANEL_FRAME: Texture2D = preload("res://assets/ui/premium_rpg_panel_frame.png")
+const BUTTON_PRIMARY: Texture2D = preload("res://assets/ui/premium_rpg_button_primary.png")
+const BUTTON_SECONDARY: Texture2D = preload("res://assets/ui/premium_rpg_button_secondary.png")
 const CLASS_NAMES := {"warrior": "전사", "archer": "궁수", "mage": "마법사", "gunner": "해적(거너)"}
 const SERVER_NAMES := {"dawn": "새벽숲", "moon": "달빛 항구", "ember": "잿빛 변경"}
 
@@ -66,6 +69,20 @@ func _surface(bg: Color, edge: Color, radius: int = 12, shadow: bool = false) ->
 		style.shadow_offset = Vector2(0, 5)
 	return style
 
+func _texture_surface(texture: Texture2D, slice: float, inset: float = 12.0) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = texture
+	style.texture_margin_left = slice
+	style.texture_margin_right = slice
+	style.texture_margin_top = slice
+	style.texture_margin_bottom = slice
+	style.content_margin_left = inset
+	style.content_margin_right = inset
+	style.content_margin_top = inset
+	style.content_margin_bottom = inset
+	style.draw_center = true
+	return style
+
 func _create_app_theme() -> Theme:
 	var result := Theme.new()
 	result.default_font_size = 15
@@ -78,11 +95,9 @@ func _create_app_theme() -> Theme:
 	result.set_color("font_placeholder_color", "LineEdit", Color("879286"))
 	result.set_color("caret_color", "LineEdit", Color("e7c87b"))
 	result.set_color("font_color", "OptionButton", Color("f0e9d8"))
-	var panel_face := _surface(Color("111b17"), Color("6e684f"), 10)
-	panel_face.content_margin_left = 11; panel_face.content_margin_right = 11
-	panel_face.content_margin_top = 8; panel_face.content_margin_bottom = 8
+	var panel_face := _texture_surface(PANEL_FRAME, 112, 18)
 	result.set_stylebox("panel", "PanelContainer", panel_face)
-	var field := _surface(Color("0a1210"), Color("586856"), 8)
+	var field := _surface(Color("091326"), Color("52678b"), 8)
 	field.content_margin_left = 12; field.content_margin_right = 12
 	field.content_margin_top = 9; field.content_margin_bottom = 9
 	var field_focus := field.duplicate() as StyleBoxFlat
@@ -91,12 +106,17 @@ func _create_app_theme() -> Theme:
 	result.set_stylebox("normal", "LineEdit", field)
 	result.set_stylebox("focus", "LineEdit", field_focus)
 	result.set_stylebox("read_only", "LineEdit", field)
-	result.set_stylebox("normal", "OptionButton", _surface(Color("1a2a23"), Color("78805d"), 8))
-	result.set_stylebox("hover", "OptionButton", _surface(Color("253b30"), Color("d1b76d"), 8))
-	result.set_stylebox("pressed", "OptionButton", _surface(Color("101a15"), Color("dfc174"), 8))
-	result.set_stylebox("focus", "OptionButton", _surface(Color("1a2a23"), Color("dfc174"), 8))
-	result.set_stylebox("background", "ProgressBar", _surface(Color("09100e"), Color("455448"), 5))
-	result.set_stylebox("fill", "ProgressBar", _surface(Color("95c486"), Color("b4d98e"), 5))
+	result.set_stylebox("normal", "Button", _texture_surface(BUTTON_PRIMARY, 116, 16))
+	result.set_stylebox("hover", "Button", _texture_surface(BUTTON_PRIMARY, 116, 16))
+	result.set_stylebox("pressed", "Button", _texture_surface(BUTTON_SECONDARY, 116, 16))
+	result.set_stylebox("disabled", "Button", _texture_surface(BUTTON_SECONDARY, 116, 16))
+	result.set_stylebox("focus", "Button", _texture_surface(BUTTON_PRIMARY, 116, 16))
+	result.set_stylebox("normal", "OptionButton", _texture_surface(BUTTON_SECONDARY, 116, 12))
+	result.set_stylebox("hover", "OptionButton", _texture_surface(BUTTON_PRIMARY, 116, 12))
+	result.set_stylebox("pressed", "OptionButton", _texture_surface(BUTTON_SECONDARY, 116, 12))
+	result.set_stylebox("focus", "OptionButton", _texture_surface(BUTTON_PRIMARY, 116, 12))
+	result.set_stylebox("background", "ProgressBar", _surface(Color("091326"), Color("435477"), 5))
+	result.set_stylebox("fill", "ProgressBar", _surface(Color("3979db"), Color("89b8ff"), 5))
 	return result
 
 func _show_loading(title: String, message: String) -> void:
@@ -129,12 +149,12 @@ func _build_shell() -> void:
 	atmosphere.texture = APP_BACKDROP
 	atmosphere.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	atmosphere.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	atmosphere.modulate = Color(0.78, 0.86, 0.80, 1.0)
+	atmosphere.modulate = Color(0.88, 0.91, 1.0, 1.0)
 	atmosphere.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	atmosphere.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(atmosphere)
 	var top_glow := ColorRect.new()
-	top_glow.color = Color(0.72, 0.56, 0.28, 0.055)
+	top_glow.color = Color(0.24, 0.45, 0.95, 0.10)
 	top_glow.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top_glow.offset_left = 30; top_glow.offset_right = -30
 	top_glow.offset_top = 0; top_glow.offset_bottom = 2
@@ -148,19 +168,7 @@ func _build_shell() -> void:
 	margin.add_theme_constant_override("margin_bottom", 28)
 	add_child(margin)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("0e1714f5")
-	style.border_color = Color("8d805c")
-	style.set_border_width_all(1)
-	style.border_width_top = 2
-	style.set_corner_radius_all(14)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
-	style.shadow_size = 18
-	style.shadow_offset = Vector2(0, 8)
-	style.content_margin_left = 20
-	style.content_margin_right = 20
-	style.content_margin_top = 22
-	style.content_margin_bottom = 22
+	var style := _texture_surface(PANEL_FRAME, 112, 22)
 	panel.add_theme_stylebox_override("panel", style)
 	margin.add_child(panel)
 	page = VBoxContainer.new()
@@ -544,12 +552,7 @@ func _make_overlay(title: String) -> void:
 	var panel_width: float = minf(500.0, get_viewport_rect().size.x - 28.0)
 	var panel_height: float = minf(700.0, get_viewport_rect().size.y - 100.0)
 	panel.custom_minimum_size = Vector2(panel_width, panel_height)
-	var style := _surface(Color("111916f5"), Color("ad9860"), 12, true)
-	style.border_width_top = 3
-	style.content_margin_left = 15
-	style.content_margin_right = 15
-	style.content_margin_top = 14
-	style.content_margin_bottom = 14
+	var style := _texture_surface(PANEL_FRAME, 112, 22)
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 	var column := VBoxContainer.new()
@@ -569,7 +572,7 @@ func _make_overlay(title: String) -> void:
 	close.pressed.connect(_close_overlay)
 	header.add_child(close)
 	var header_rule := ColorRect.new()
-	header_rule.color = Color("6e6245")
+	header_rule.color = Color("5175ad")
 	header_rule.custom_minimum_size.y = 1
 	column.add_child(header_rule)
 	var scroll := ScrollContainer.new()
@@ -607,39 +610,23 @@ func _panel_button(text: String, action: Callable, disabled: bool = false) -> Bu
 	return button
 
 func _style_button(button: Button, compact: bool = false) -> void:
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("20372d")
-	normal.border_color = Color("7a805c")
-	normal.set_border_width_all(1)
-	normal.border_width_bottom = 3
-	normal.set_corner_radius_all(9)
-	normal.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
-	normal.shadow_size = 5 if not compact else 3
-	normal.shadow_offset = Vector2(0, 3)
-	normal.content_margin_left = 9 if compact else 14
-	normal.content_margin_right = 9 if compact else 14
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("2d4a3a")
-	hover.border_color = Color("e0c47b")
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("121f19")
-	pressed.border_color = Color("f0d48b")
-	pressed.border_width_bottom = 1
-	pressed.border_width_top = 3
-	pressed.shadow_size = 0
-	var disabled := normal.duplicate() as StyleBoxFlat
-	disabled.bg_color = Color("202a24")
-	disabled.border_color = Color("3b493f")
-	disabled.shadow_size = 0
+	var source := BUTTON_SECONDARY if compact else BUTTON_PRIMARY
+	var normal := _texture_surface(source, 116, 14 if compact else 18)
+	var hover := _texture_surface(BUTTON_PRIMARY, 116, 14 if compact else 18)
+	hover.modulate_color = Color(1.14, 1.12, 1.04, 1.0)
+	var pressed := _texture_surface(BUTTON_SECONDARY, 116, 14 if compact else 18)
+	pressed.modulate_color = Color(0.78, 0.82, 0.92, 1.0)
+	var disabled := _texture_surface(BUTTON_SECONDARY, 116, 14 if compact else 18)
+	disabled.modulate_color = Color(0.48, 0.52, 0.62, 0.88)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("disabled", disabled)
 	button.add_theme_stylebox_override("focus", hover)
-	button.add_theme_color_override("font_color", Color("f0e8d4"))
-	button.add_theme_color_override("font_hover_color", Color("fff3cf"))
-	button.add_theme_color_override("font_pressed_color", Color("f3d486"))
-	button.add_theme_color_override("font_disabled_color", Color("93988b"))
+	button.add_theme_color_override("font_color", Color("fff5dc"))
+	button.add_theme_color_override("font_hover_color", Color("ffffff"))
+	button.add_theme_color_override("font_pressed_color", Color("d7e6ff"))
+	button.add_theme_color_override("font_disabled_color", Color("8b92a2"))
 
 func _panel_line_edit(placeholder: String) -> LineEdit:
 	var field := LineEdit.new()
